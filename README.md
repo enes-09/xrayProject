@@ -1,90 +1,102 @@
-X-RAY GÖRÜNTÜ ANALİZ PROJESİ - GEREKLİ YAZILIMLAR VE ARAÇLAR
+# Chest X-Ray Classification
 
-KATKI VERENLER
+An academic team project comparing deep learning architectures for chest X-ray classification. It integrates a PyTorch inference service, a Java/Spring Boot REST API and a React web interface for image upload, model selection and prediction comparison.
+
+## Highlights
+
+- Six model architectures evaluated using five-fold cross-validation.
+- InceptionV3 achieved 96.43% accuracy and 96.42% F1 in the reported academic experiments.
+- Supports single-model inference and comparison across six models.
+- [Read the project report](Makale_22011616_22011627.pdf) for the experimental methodology and results.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[React / Vite :5173] --> B[Spring Boot REST API :8080]
+  B --> C[Ngrok tunnel]
+  C --> D[FastAPI / PyTorch on Colab :8000]
+  D --> E[Trained model weights]
+```
+
+## Supported models
+
+| Model | Checkpoint filename |
+| --- | --- |
+| Swin Transformer-Tiny | `best_swin_t_fold_2.pth` |
+| ViT-B/16 | `best_vit_b_16_fold_3.pth` |
+| ResNet-50 | `best_resnet50_fold_4.pth` |
+| VGG16 | `best_vgg16_fold_2.pth` |
+| CheXNet (DenseNet-121) | `best_chexnet_fold_1.pth` |
+| InceptionV3 | `best_inception_v3_fold_1.pth` |
+
+Download the [trained model checkpoints from Google Drive](https://drive.google.com/drive/folders/1OxC7QTzs4fAQUVm6-v95yN1O51I30gZZ?usp=sharing) and place the six `.pth` files in your Google Drive before launching the inference notebook.
+
+## Repository structure
+
+| Path | Purpose |
+| --- | --- |
+| `Backend/` | Java REST API |
+| `Frontend/` | React application |
+| `XRay_Colab_Notebook.ipynb` | Google Colab inference notebook |
+| `backend_script_colab.py` | Alternative Colab inference script |
+| `Makale_22011616_22011627.pdf` | Academic project report |
+
+## Local setup
+
+### Prerequisites
+
+- JDK 21
+- Node.js 20.19+ (20.x) or 22.12+, with npm
+- Google Colab, Google Drive and an ngrok account
+- The trained checkpoints listed above
+
+### 1. Start the AI service
+
+1. Upload `XRay_Colab_Notebook.ipynb` to [Google Colab](https://colab.research.google.com/).
+2. Select a GPU runtime.
+3. Place the checkpoints in `MyDrive/XRay_Models`, or update `DRIVE_BASE_PATH` in the notebook to match your Drive folder.
+4. Run the notebook cells in order, mount Google Drive when prompted, and enter your own [ngrok authtoken](https://dashboard.ngrok.com/get-started/your-authtoken) at the hidden input prompt.
+5. Copy the generated ngrok URL and append `/predict` if it is not already present. Keep the Colab runtime running.
+
+### 2. Start the Java backend
+
+Open `Backend/src/main/resources/application.properties` and set `ai.service.url` to your generated URL ending in `/predict`.
+
+From a terminal in the repository root on Windows:
+
+```cmd
+cd Backend
+mvnw.cmd spring-boot:run
+```
+
+Alternatively, open `Backend/` in IntelliJ IDEA and run `XRayProjectApplication` with JDK 21.
+
+The API runs at `http://localhost:8080`.
+
+### 3. Start the React frontend
+
+Open a separate terminal from the repository root:
+
+```bash
+cd Frontend
+npm ci
+npm run dev
+```
+
+Keep all three services running and open <http://localhost:5173>.
+
+## Screenshots
+
+![Chest X-ray analysis interface](https://github.com/user-attachments/assets/620925ad-67bc-408c-a39a-84ba0b874010)
+
+![Model comparison results](https://github.com/user-attachments/assets/3f4a854e-1ac2-43a0-9c8d-bdf29497870a)
+
+## Scope
+
+This application is an academic research prototype. The reported evaluation metrics are specific to the experimental configuration. Verify the class-index mapping against the training metadata before interpreting predictions, as the notebook and alternative script currently define different labels for some indices. Use appropriately licensed public or de-identified research samples.
+
+## Contributors
+
 - [Enes Kulpu](https://github.com/enes-09)
 - [Berkay Özer](https://github.com/theberkayozer)
-
-Bu projenin kaynak kodlarını görüntülemek, düzenlemek ve çalıştırmak için aşağıdaki yazılımlara ihtiyaç duyulmaktadır:
-
-1. Visual Studio Code (VS Code)
-   - Açıklama: Frontend (React) kodlarını düzenlemek ve geliştirmek için önerilen kod editörüdür.
-
-2. Node.js ve npm
-   - Açıklama: Frontend (React) projesinin paket bağımlılıklarını yönetmek ve uygulamayı yerel sunucuda çalıştırmak için gereklidir.
-
-3. IntelliJ IDEA (veya Eclipse)
-   - Açıklama: Backend (Spring Boot) projesini açmak, derlemek ve yönetmek için kullanılan Java IDE'sidir.
-
-4. Java Development Kit (JDK 17 veya üzeri)
-   - Açıklama: Backend tarafındaki Java Spring Boot uygulamasının çalışabilmesi için gereken temel Java geliştirme kitidir.
-
-5. Google Colab
-   - Açıklama: Derin öğrenme modellerinin (PyTorch) yüksek performanslı GPU üzerinde çalıştırılması için kullanılan bulut tabanlı Python geliştirme ortamıdır. (Tarayıcı üzerinden erişilir, kurulum gerektirmez).
-
-6. Ngrok
-   - Açıklama: Google Colab üzerinde çalışan AI servisini (localhost), yerel bilgisayarda çalışan Backend uygulamasına bağlamak (public URL oluşturmak) için kullanılır.
-
-7. Web Tarayıcısı (Google Chrome, Microsoft Edge vb.)
-   - Açıklama: Web uygulamasının arayüzünü görüntülemek ve Google Colab ortamına erişmek için kullanılır.
-   
-
-X-RAY GÖRÜNTÜ ANALİZ PROJESİ - ÇALIŞTIRMA VE DERLEME ADIMLARI
-
-Projenin sorunsuz çalışması için aşağıdaki adımları sırasıyla takip ediniz. Sistem 3 ana parçadan oluşmaktadır: AI Servisi (Colab), Backend (Spring Boot) ve Frontend (React).
-
-ADIM 1: AI SERVİSİNİN (GOOGLE COLAB) BAŞLATILMASI
-
-1. Google Colab sayfasını açın (https://colab.research.google.com/).
-2. Proje klasöründeki "backend_script_colab.py" dosyasının içeriğini kopyalayıp yeni bir not defterine yapıştırın. (Sadece bu kod yeterlidir).
-3. Google Drive Bağlantısı:
-   - Eğer model dosyalarınız (.pth) Google Drive'da ise, kodun başına şu satırları ekleyerek Drive'ı bağlayın:
-     
-     from google.colab import drive
-     drive.mount('/content/drive')
-
-   - Kod içerisindeki 'MODEL_CONFIGS' bölümünde yer alan 'file_path' kısımlarını, Drive'ınızdaki dosya yollarına göre güncelleyin.
-     Örn: 'file_path': '/content/drive/MyDrive/XRay_Models/best_swin_t_fold_2.pth'
-
-4. Menüden "Çalışma Zamanı" > "Çalışma Zamanı Türünü Değiştir" diyerek donanım hızlandırıcıyı "T4 GPU" olarak seçin.
-5. Kodu çalıştırın. Drive onayı isteyecektir, onay verin.
-6. Kodun çıktısında "LİNKİNİZ: https://xxxx.ngrok-free.app/predict" şeklinde bir URL göreceksiniz.
-   -> BU URL'İ KOPYALAYIN.
-
-ADIM 2: BACKEND (SPRING BOOT) PROJESİNİN DERLENMESİ VE ÇALIŞTIRILMASI
-
-1. Proje klasörü altındaki "Backend" klasörüne gidin.
-2. `src/main/resources/application.properties` dosyasını açın.
-3. `ai.service.url` değerini, ADIM 1'de kopyaladığınız ngrok linki ile güncelleyin:
-   Örn: ai.service.url=https://xxxx-xx-xx-xx.ngrok-free.app/predict
-   (Kaydetmeyi unutmayın).
-
-4. Terminal veya Komut İstemi'ni (CMD) "Backend" klasöründe açın.
-5. Aşağıdaki komutu çalıştırarak projeyi derleyin ve başlatın:
-   
-   mvn spring-boot:run
-   (Eğer Maven yüklü değilse veya IDE kullanıyorsanız, IntelliJ/Eclipse içinde "Run" butonuna basarak Main class'ı çalıştırabilirsiniz).
-   
-7. Konsolda "Started Application in ... seconds" yazısını gördüğünüzde backend hazırdır (Varsayılan Port: 8080).
-
-ADIM 3: FRONTEND (REACT) PROJESİNİN DERLENMESİ VE ÇALIŞTIRILMASI
-
-1. Yeni bir Terminal penceresi açın ve proje klasörü altındaki "Frontend" klasörüne gidin.
-2. Gerekli paketleri yüklemek için şu komutu çalıştırın (Sadece ilk kurulumda gereklidir):
-   
-   npm install
-
-3. Uygulamayı başlatmak için şu komutu çalıştırın:
-   
-   npm run dev
-
-4. Terminalde "Local: http://localhost:5173" gibi bir adres göreceksiniz.
-5. Tarayıcınızda bu adresi açarak uygulamayı kullanmaya başlayabilirsiniz.
-=================================================================
-- Kod çalıştırıldığında .pth modelleri sizin belirttiğiniz Google Drive yolundan çekilecektir.
-- Tarayıcıda http://localhost:5173 adresine gidildiğinde arayüz gelmelidir.
-- Model listesi ve analiz sonuçları için Backend ve Colab servisinin açık olması şarttır.
-- İşiniz bittiğinde terminalleri kapatarak servisleri durdurabilirsiniz.
-   
-<img width="1911" height="853" alt="image" src="https://github.com/user-attachments/assets/620925ad-67bc-408c-a39a-84ba0b874010" />
-<img width="1915" height="858" alt="image" src="https://github.com/user-attachments/assets/3f4a854e-1ac2-43a0-9c8d-bdf29497870a" />
-
