@@ -19,7 +19,9 @@ import os
 from typing import Optional
 
 # --- 1. TOKEN AYARI ---
-NGROK_TOKEN = "37nfbRSTCbHSVZ8JS4Q4XPemS6v_86DXzhAAn7XuxPHJZ3VuP"
+from getpass import getpass
+
+NGROK_TOKEN = getpass("Enter ngrok authtoken: ")
 conf.get_default().auth_token = NGROK_TOKEN
 
 # --- 2. MODEL KONFİGÜRASYONU ---
