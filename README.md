@@ -94,7 +94,7 @@ Keep all three services running and open <http://localhost:5173>.
 
 ## Scope
 
-This application is an academic research prototype. The reported evaluation metrics are specific to the experimental configuration. Verify the class-index mapping against the training metadata before interpreting predictions, as the notebook and alternative script currently define different labels for some indices. Use appropriately licensed public or de-identified research samples.
+This application is an academic research prototype. The reported evaluation metrics are specific to the experimental configuration. The class-index mapping follows the academic project report: Covid-19 (0), Lung Opacity (1), Normal (2), Viral Pneumonia (3), and Tuberculosis (4). Use appropriately licensed public or de-identified research samples.
 
 ## Contributors
 
