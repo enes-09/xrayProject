@@ -30,7 +30,7 @@ flowchart LR
 | CheXNet (DenseNet-121) | `best_chexnet_fold_1.pth` |
 | InceptionV3 | `best_inception_v3_fold_1.pth` |
 
-The pretrained checkpoints must be obtained separately and placed in your Google Drive before launching the inference notebook.
+Download the [trained model checkpoints from Google Drive](https://drive.google.com/drive/folders/1OxC7QTzs4fAQUVm6-v95yN1O51I30gZZ?usp=sharing) and place the six `.pth` files in your Google Drive before launching the inference notebook.
 
 ## Repository structure
 
